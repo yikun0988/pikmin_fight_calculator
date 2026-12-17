@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+  <title>🍄 Pikmin Bloom 蘑菇戰鬥計算器</title>
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/@stlite/mountable/build/stlite.css"
+  />
+  <style>
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Segoe UI", sans-serif;
+      background-color: #fafafa;
+    }
+    #loading-banner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      color: #555;
+      text-align: center;
+      padding: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root">
+    <div id="loading-banner">
+      <h2>🍄 正在載入 Pikmin Bloom 戰鬥計算器...</h2>
+      <p>首次開啟會在瀏覽器初始化 Python 環境，約需 5～15 秒，請稍候。</p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@stlite/mountable/build/stlite.js"></script>
+  <script>
+    (async function bootApp() {
+      const rootEl = document.getElementById("root");
+      try {
+        const response = await fetch("./app.py", { cache: "no-cache" });
+        if (!response.ok) {
+          throw new Error("無法讀取 app.py（HTTP " + response.status + "），請確認檔案與 index.html 在同一個資料夾。");
+        }
+        const appSource = await response.text();
+
+        stlite.mount(
+          {
+            requirements: [],
+            entrypoint: "app.py",
+            files: {
+              "app.py": appSource,
+            },
+          },
+          rootEl
+        );
+      } catch (err) {
+        rootEl.innerHTML =
+          '<div style="max-width:520px;margin:48px auto;padding:20px;border:1px solid #f5c2c7;background:#f8d7da;color:#842029;border-radius:8px;">' +
+          '<h3>⚠️ 應用程式載入失敗</h3>' +
+          '<p>' + String(err.message || err) + '</p>' +
+          '<p style="font-size:0.9em;">提示：若你是在本機直接雙擊 index.html，瀏覽器會因安全性封鎖 fetch。請部署到 GitHub Pages，或在終端機執行 <code>python -m http.server 8000</code> 測試。</p>' +
+          '</div>';
+      }
+    })();
+  </script>
+</body>
+</html>
